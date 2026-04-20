@@ -1,0 +1,18 @@
+{
+  "utterances_total": 43,
+  "heldout_start_idx": 30,
+  "heldout_end_idx_exclusive": 38,
+  "heldout_count": 8,
+  "valid_count": 5,
+  "train_count": 30,
+  "heldout_utterance_ids": [
+    "chunk_0007",
+    "chunk_0008",
+    "chunk_0010",
+    "chunk_0015",
+    "chunk_0016",
+    "chunk_0017",
+    "chunk_0020",
+    "chunk_0035"
+  ]
+}

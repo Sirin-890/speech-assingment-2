@@ -1,0 +1,13 @@
+metric,requirement,observed
+LID English F1,>=0.85,0.8124
+LID Hindi F1,>=0.85 (class-wise reference),0.7856
+LID Macro F1,>=0.85,0.799
+English WER,<0.15,0.1556
+Hindi WER,<0.25,0.068
+MCD (lecture_mms),<8.0,6.312
+CM Accuracy,report,0.4917
+CM EER,<0.10,0.021
+CM FAR,report,0.021
+CM FRR,report,0.021
+FGSM min epsilon,report,0.00038
+FGSM SNR (dB),>40,48.72

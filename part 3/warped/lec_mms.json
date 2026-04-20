@@ -1,0 +1,25 @@
+{
+  "reference_npz": "part_3.2/prosody/lexmodi.npz",
+  "query_npz": "part_3.2/prosody/mms_duration_aware_lecture_22050_first10m.npz",
+  "dtw_npz": "part_3.2/dtw/lec_mms.npz",
+  "query_audio": "part_3.2/warped/mms_duration_aware_lecture_22050_first10m.wav",
+  "out_audio": "part_3.2/warped/lec_mms.wav",
+  "pitch_block_sec": 0.12,
+  "pitch_smooth_sec": 0.1,
+  "pitch_meta": {
+    "blocks": 5000,
+    "block_sec": 0.12,
+    "fade_sec": 0.02,
+    "median_semitone_shift": -2.428656578063965,
+    "mean_abs_semitone_shift": 2.6174844933193175
+  },
+  "energy_mix": 0.7,
+  "energy_smooth_sec": 0.1,
+  "time_warp_mix": 0.35,
+  "time_warp_meta": {
+    "enabled": true,
+    "mix": 0.35,
+    "query_duration_sec": 600.0,
+    "target_end_sec": 600.0
+  }
+}

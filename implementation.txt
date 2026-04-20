@@ -1,0 +1,53 @@
+
+Q1.1 (Frame-Level LID)
+Design choice: I used median smoothing (11-frame window) plus short-segment merge (120 ms) on top of frame predictions, instead of reporting raw argmax frame labels.
+Why non-obvious: Raw frame-level labels look “more granular,” but they create many false language flips at phonetic boundaries.
+Why I did it: The assignment evaluates language-switch timing, not just per-frame class labels. The smoothing + merge reduced jitter while preserving true switches, improving practical boundary reliability under the 200 ms requirement.
+
+Q1.2 (Constrained Decoding)
+Design choice: I applied token-level n-gram logit bias during generation and then added LM-based beam rescoring, rather than using only one of the two.
+Why non-obvious: Most basic implementations pick either logits processor OR post-hoc rescoring.
+Why I did it: In code-switched technical speech, early token decisions strongly affect future context. Online bias improves local token choice, while sequence-level LM rescoring repairs globally weak beams. This combination preserved technical terms better than only one stage.
+
+Q1.3 (Denoising + Normalization)
+Design choice: I kept spectral subtraction fully implemented, but disabled aggressive denoising in the final run and retained strict RMS/peak normalization.
+Why non-obvious: Assignment asks for denoising, so a common instinct is “always denoise.”
+Why I did it: The selected audio segment is already high quality; forced denoising introduced artifacts that hurt transcription. Keeping denoising code path available but selecting normalization-first for clean audio gave better end-to-end WER while still satisfying implementation requirements.
+
+Q2.1 (Unified IPA for Hinglish)
+Design choice: I used routing-based token typing (Devanagari, Romanized Hindi, English, acronym, technical lexicon) before IPA conversion, instead of one universal G2P rule.
+Why non-obvious: A single G2P tool seems simpler.
+Why I did it: Hinglish tokens are heterogeneous. A unified G2P failed on mixed-script words and borrowed pronunciations. Routing first allowed language/script-aware mapping and improved consistency of the final IPA stream.
+
+Q2.2 (Semantic Translation to Maithili)
+Design choice: I used phrase-first longest-match substitution before token-level dictionary mapping.
+Why non-obvious: Straight token replacement is easier to implement.
+Why I did it: Technical expressions and lecture phrases are often multi-word units. If token mapping runs first, phrase semantics are broken. Longest-match phrase replacement preserved meaning and reduced awkward literal outputs.
+
+Q3.1 (Voice Embedding Extraction)
+Design choice: I used ECAPA-TDNN speaker embedding with fallback backends, and enforced near-exact 60s duration validation.
+Why non-obvious: A single backend without checks is common in student projects.
+Why I did it: Cross-lingual synthesis is sensitive to speaker representation quality and runtime environment. Fallbacks improve reproducibility, while strict 60s validation ensures assignment compliance and stable embedding quality.
+
+Q3.2 (Prosody Warping)
+Design choice: I used DTW over a 3-feature prosody vector [zscore(log F0), zscore(log energy), V/UV] and then applied bounded blockwise pitch shift (+/-4 semitones) plus smoothed energy/time warping.
+Why non-obvious: It is tempting to directly copy reference F0 frame-by-frame.
+Why I did it: Direct transfer causes artifacts when source/target durations differ. DTW gives robust alignment; bounded and smoothed warping preserves teaching style without unnatural jumps or robotic pitch behavior.
+
+Q3.3 (Final Synthesis)
+Design choice: I selected MMS Maithili batch synthesis + chunk stitching, instead of trying one-shot 10-minute synthesis.
+Why non-obvious: One-shot synthesis seems simpler conceptually.
+Why I did it: Long-form one-shot TTS is less stable (memory and drift issues). Chunked synthesis allowed deterministic completion, easier failure recovery, and exact duration control while maintaining target sample-rate compliance.
+
+Q4.1 (Anti-Spoofing Classifier)
+Design choice: I used LFCC + Transformer encoder with EER-centric evaluation, not only accuracy.
+Why non-obvious: Accuracy is the most visible metric and easy to optimize.
+Why I did it: Assignment requires EER; spoof detection systems are threshold-sensitive. EER with FAR/FRR crossing is the correct operating-point metric, especially on balanced bona fide/spoof sets.
+
+Q4.2 (Adversarial Noise Injection)
+Design choice: I used targeted iterative sign-gradient attack with epsilon search under an explicit SNR > 40 dB constraint, rather than a single-step untargeted FGSM.
+Why non-obvious: Single-step FGSM is the default classroom baseline.
+Why I did it: The assignment asks for the minimum perturbation that flips Hindi -> English while staying inaudible. Iterative epsilon search directly answers that question and gives a defensible minimum epsilon value at compliant SNR.
+
+End note
+Across all questions, the consistent strategy was to optimize for assignment-grounded behavior (switch reliability, technical-word retention, style preservation, spoof robustness, and constrained adversarial success), not just raw model outputs.
